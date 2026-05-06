@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haltuunotto</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;600&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0eb;--surface:#fff;--surface2:#f0ebe4;--border:#e2d9cf;
+  --red:#d93025;--red-l:#fce8e6;--green:#1e7e34;--green-l:#e6f4ea;
+  --orange:#e37400;--orange-l:#fef3e2;--blue:#1967d2;--blue-l:#e8f0fe;
+  --text:#1a1a1a;--muted:#80746a;--radius:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Figtree',sans-serif;font-size:14px;min-height:100vh;}
+
+/* ── PROJECTS SIDEBAR ── */
+.app{display:flex;min-height:100vh;}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sidebar-header{padding:18px 16px 12px;border-bottom:1px solid var(--border);}
+.sidebar-logo{font-family:'Fraunces',serif;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.sidebar-logo-dot{width:8px;height:8px;background:var(--red);border-radius:50%;}
+.sidebar-section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 16px 6px;}
+.project-item{display:flex;align-items:center;gap:0;padding:0 8px 0 16px;height:38px;cursor:pointer;border-radius:8px;margin:1px 8px;transition:all .12s;position:relative;}
+.project-item:hover{background:var(--surface2);}
+.project-item.active{background:var(--red-l);}
+.project-item.active .proj-name{color:var(--red);font-weight:600;}
+.proj-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-right:8px;}
+.proj-name{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.proj-count{font-size:11px;color:var(--muted);background:var(--surface2);padding:2px 6px;border-radius:99px;flex-shrink:0;}
+.proj-actions{display:none;gap:2px;margin-left:4px;}
+.project-item:hover .proj-actions{display:flex;}
+.proj-icon-btn{width:22px;height:22px;border:none;background:transparent;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);transition:all .1s;}
+.proj-icon-btn:hover{background:var(--border);color:var(--text);}
+.proj-icon-btn.danger:hover{background:var(--red-l);color:var(--red);}
+.sidebar-add-btn{margin:8px;padding:9px 14px;border-radius:8px;border:1.5px dashed var(--border);background:transparent;cursor:pointer;font-family:'Figtree',sans-serif;font-size:12px;font-weight:500;color:var(--muted);transition:all .15s;text-align:left;}
+.sidebar-add-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* ── MAIN CONTENT ── */
+.content{flex:1;min-width:0;display:flex;flex-direction:column;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow);}
+.header-project-name{font-family:'Fraunces',serif;font-size:18px;font-weight:600;}
+.header-right{display:flex;gap:8px;}
+.btn{padding:7px 16px;border-radius:99px;border:none;cursor:pointer;font-family:'Figtree',sans-serif;font-size:13px;font-weight:500;transition:all .15s;}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 2px 8px rgba(217,48,37,.2);}
+.btn-red:hover{background:#c2271f;}
+.btn-outline{background:transparent;color:var(--muted);border:1.5px solid var(--border);}
+.btn-outline:hover{border-color:var(--red);color:var(--red);}
+.btn-sm{padding:5px 12px;font-size:12px;}
+
+.main{padding:20px;max-width:1100px;}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat{background:var(--surface);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;}
+.stat-val{font-family:'Fraunces',serif;font-size:34px;font-weight:600;line-height:1;margin-bottom:3px;}
+.stat-sub{font-size:11px;color:var(--muted);}
+.stat-bar{height:3px;background:var(--border);border-radius:99px;margin-top:8px;overflow:hidden;}
+.stat-bar-fill{height:100%;border-radius:99px;}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;background:var(--surface);border-radius:99px;padding:3px;margin-bottom:18px;width:fit-content;box-shadow:var(--shadow);border:1px solid var(--border);}
+.tab{padding:7px 20px;border-radius:99px;border:none;background:transparent;cursor:pointer;font-family:'Figtree',sans-serif;font-size:12px;font-weight:500;color:var(--muted);transition:all .15s;}
+.tab.active{background:var(--red);color:#fff;}
+
+/* ── FILTERS ── */
+.filter-section{background:var(--surface);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;}
+.filter-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.filter-row-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;min-width:68px;}
+.chip{padding:4px 12px;border-radius:99px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-family:'Figtree',sans-serif;font-size:11px;font-weight:500;color:var(--muted);transition:all .12s;white-space:nowrap;}
+.chip:hover{border-color:var(--red);color:var(--red);}
+.chip.active{background:var(--red);color:#fff;border-color:var(--red);}
+.filter-actions{display:flex;justify-content:flex-end;margin-bottom:10px;}
+.search-wrap{position:relative;width:260px;}
+.search-input{width:100%;padding:7px 14px 7px 34px;border-radius:99px;border:1.5px solid var(--border);background:var(--surface);font-family:'Figtree',sans-serif;font-size:12px;color:var(--text);outline:none;transition:border-color .15s;}
+.search-input:focus{border-color:var(--red);}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:13px;}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--surface2);}
+th{padding:10px 13px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap;}
+th:hover{color:var(--text);}
+td{padding:10px 13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(0,0,0,.012);}
+.task-name{font-weight:500;max-width:210px;line-height:1.35;}
+.task-note{font-size:11px;color:var(--muted);margin-top:2px;max-width:210px;line-height:1.3;}
+
+/* ── INLINE CONTROLS ── */
+.isel{padding:3px 24px 3px 9px;border-radius:99px;border:1.5px solid transparent;background:transparent;font-family:'Figtree',sans-serif;font-size:11px;font-weight:600;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;outline:none;transition:all .15s;}
+.isel:hover{border-color:var(--border);}
+.isel:focus{border-color:var(--red);}
+.s-valmis{background-color:var(--green-l);color:var(--green);}
+.s-kaynnissa{background-color:var(--orange-l);color:var(--orange);}
+.s-ei{background-color:var(--surface2);color:var(--muted);}
+.p-kriittinen{background-color:#fce8e6;color:#c5221f;}
+.p-korkea{background-color:var(--orange-l);color:var(--orange);}
+.p-normaali{background-color:var(--blue-l);color:var(--blue);}
+.p-matala{background-color:var(--surface2);color:var(--muted);}
+.idate{border:1.5px solid transparent;border-radius:6px;padding:3px 5px;font-family:'Figtree',sans-serif;font-size:11px;color:var(--muted);background:transparent;cursor:pointer;transition:border-color .15s;outline:none;width:114px;}
+.idate:hover{border-color:var(--border);}
+.idate:focus{border-color:var(--red);color:var(--text);}
+.date-over{color:var(--red)!important;}
+.date-soon{color:var(--orange)!important;}
+.pct-wrap{display:flex;align-items:center;gap:7px;min-width:80px;}
+.pct-bar{flex:1;height:4px;background:var(--border);border-radius:99px;overflow:hidden;}
+.pct-fill{height:100%;border-radius:99px;}
+.pct-txt{font-size:10px;color:var(--muted);min-width:24px;text-align:right;}
+.row-act{display:flex;gap:3px;opacity:0;transition:opacity .15s;}
+tr:hover .row-act{opacity:1;}
+.ib{width:26px;height:26px;border:none;background:transparent;cursor:pointer;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);transition:all .12s;}
+.ib:hover{background:var(--surface2);color:var(--text);}
+.ib.del:hover{background:var(--red-l);color:var(--red);}
+.empty-state{padding:48px;text-align:center;color:var(--muted);}
+
+/* ── CARDS (mobile) ── */
+.card-list{display:none;flex-direction:column;gap:10px;}
+.task-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:13px 15px;box-shadow:var(--shadow);}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:9px;}
+.card-name{font-weight:600;font-size:14px;line-height:1.35;flex:1;}
+.card-note{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.card-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px;}
+.card-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:64px;}
+.card-foot{display:flex;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);justify-content:flex-end;}
+
+/* ── GANTT ── */
+
+.gantt-wrap{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:auto;}
+.gantt-tbl{border-collapse:collapse;min-width:860px;width:100%;}
+.gantt-tbl th{background:var(--surface2);padding:7px 11px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;}
+.gantt-tbl td{padding:7px 11px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.gantt-name{font-size:12px;font-weight:500;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gantt-track{height:20px;background:var(--surface2);border-radius:4px;position:relative;overflow:hidden;}
+.gantt-bar{position:absolute;height:100%;border-radius:4px;display:flex;align-items:center;padding:0 5px;font-size:10px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;min-width:3px;}
+.gantt-today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);opacity:.6;pointer-events:none;}
+.gantt-mlbl{position:absolute;top:2px;font-size:9px;color:var(--muted);white-space:nowrap;}
+
+/* ── MGMT ── */
+
+.mgmt-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+.mgmt-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:18px;}
+.mgmt-title{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:14px;}
+.owner-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.owner-name{font-size:12px;font-weight:500;min-width:140px;}
+.owner-bar-w{flex:1;height:7px;background:var(--border);border-radius:99px;overflow:hidden;}
+.owner-bar{height:100%;border-radius:99px;background:var(--red);}
+.owner-cnt{font-size:11px;color:var(--muted);min-width:18px;text-align:right;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:5px;}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.tl-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;background:var(--surface2);margin-bottom:5px;}
+.tl-date{font-size:11px;font-weight:700;color:var(--red);min-width:76px;}
+.tl-task{font-size:12px;font-weight:500;flex:1;}
+.tl-owner{font-size:11px;color:var(--muted);}
+.pbadge{padding:2px 7px;border-radius:99px;font-size:10px;font-weight:600;}
+.risk-item{padding:9px 11px;border-radius:7px;border-left:3px solid;margin-bottom:7px;}
+.risk-h{background:var(--red-l);border-color:var(--red);}
+.risk-m{background:var(--orange-l);border-color:var(--orange);}
+.risk-name{font-size:12px;font-weight:600;}
+.risk-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ── MODALS ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(3px);z-index:400;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--surface);border-radius:16px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:26px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.15);animation:slideUp .2s ease;}
+@keyframes slideUp{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-title{font-family:'Fraunces',serif;font-size:20px;font-weight:600;margin-bottom:20px;}
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px;}
+.fi,.fsel,.fta{width:100%;padding:9px 13px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);font-family:'Figtree',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .15s;}
+.fta{resize:vertical;min-height:65px;}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--red);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px;}
+.btn-del{background:var(--red-l);color:var(--red);border:none;margin-right:auto;}
+.btn-del:hover{background:#fbd0cc;}
+
+/* ── NO PROJECT ── */
+.no-project{display:none;}
+/* ── DASHBOARD ── */
+.dashboard{padding:0;}
+.dash-hero{padding:28px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.dash-hero-title{font-family:'Fraunces',serif;font-size:28px;font-weight:600;margin-bottom:4px;}
+.dash-hero-sub{font-size:13px;color:var(--muted);}
+.dash-section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px;}
+.proj-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:32px;}
+.proj-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px;box-shadow:var(--shadow);cursor:pointer;transition:all .15s;position:relative;overflow:hidden;}
+.proj-card:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,.1);border-color:var(--muted);}
+.proj-card-accent{position:absolute;top:0;left:0;right:0;height:3px;}
+.proj-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:8px;}
+.proj-card-name{font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.3;flex:1;}
+.proj-card-badge{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;flex-shrink:0;}
+.proj-card-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.proj-card-stat{text-align:center;padding:8px 4px;background:var(--surface2);border-radius:8px;}
+.proj-card-stat-val{font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1;}
+.proj-card-stat-lbl{font-size:10px;color:var(--muted);margin-top:2px;}
+.proj-card-bar-wrap{margin-bottom:10px;}
+.proj-card-bar-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;}
+.proj-card-actions{display:flex;gap:6px;}
+.dash-add-card{background:transparent;border:2px dashed var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;min-height:180px;gap:8px;color:var(--muted);}
+.dash-add-card:hover{border-color:var(--red);color:var(--red);}
+.dash-add-icon{font-size:28px;}
+.dash-add-label{font-size:13px;font-weight:500;}
+.dash-summary{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px 24px;box-shadow:var(--shadow);margin-bottom:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.dash-summary-stat{text-align:center;}
+.dash-summary-val{font-family:'Fraunces',serif;font-size:32px;font-weight:600;}
+.dash-summary-lbl{font-size:11px;color:var(--muted);}
+.dash-divider{width:1px;height:40px;background:var(--border);flex-shrink:0;}
+
+/* ── MOBILE ── */
+@media(max-width:700px){
+  .sidebar{display:none;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .mgmt-grid{grid-template-columns:1fr;}
+  .main{padding:12px;}
+  .table-wrap{display:none!important;}
+  .card-list{display:flex;}
+  .tabs{width:100%;}
+  .tab{flex:1;padding:6px 5px;font-size:11px;text-align:center;}
+  .search-wrap{width:100%;}
+  .search-input{width:100%;}
+  header{padding:0 12px;}
+  .col-hide{display:none;}
+  .mobile-sidebar-btn{display:flex!important;}
+}
+.mobile-sidebar-btn{display:none;width:32px;height:32px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);align-items:center;justify-content:center;cursor:pointer;font-size:16px;margin-right:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><div class="sidebar-logo-dot"></div>Haltuunotto</div>
+    <button class="btn btn-red btn-sm" style="width:100%" onclick="openNewProject()">+ Uusi projekti</button>
+  </div>
+  <div class="sidebar-section-label">Projektit</div>
+  <div id="project-list"></div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+  <header>
+    <div style="display:flex;align-items:center;">
+      <button class="mobile-sidebar-btn" onclick="toggleSidebar()">☰</button>
+      <button id="btn-back" onclick="showDashboard()" style="display:none;padding:5px 10px;border-radius:6px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-family:'Figtree',sans-serif;font-size:12px;color:var(--muted);margin-right:8px">← Takaisin</button>
+      <div class="header-project-name" id="header-project-name">Haltuunotot</div>
+    </div>
+    <div class="header-right" id="header-right">
+      <button class="btn btn-outline btn-sm" id="btn-clone" onclick="cloneProject()" style="display:none">⎘ Kloonaa</button>
+      <button class="btn btn-outline btn-sm" id="btn-csv" onclick="exportCSV()" style="display:none">⬇ CSV</button>
+      <button class="btn btn-outline btn-sm" id="btn-add-proj" onclick="openNewProject()">+ Uusi projekti</button>
+      <button class="btn btn-red btn-sm" id="btn-add-task" onclick="openAdd()" style="display:none">+ Lisää tehtävä</button>
+    </div>
+  </header>
+
+  <div class="main" id="main-content">
+    <div id="dashboard" class="dashboard">
+      <div class="dash-hero">
+        <div class="dash-hero-title">Haltuunotot</div>
+        <div class="dash-hero-sub" id="dash-date"></div>
+      </div>
+      <div id="dash-summary" class="dash-summary"></div>
+      <div class="dash-section-label">Projektit</div>
+      <div class="proj-cards" id="dash-proj-cards"></div>
+    </div>
+
+    <div id="project-view" style="display:none">
+      <div class="stats" id="stats-row"></div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('tehtavat',this)">Tehtävät</button>
+        <button class="tab" onclick="switchTab('gantt',this)">Gantt</button>
+        <button class="tab" onclick="switchTab('johto',this)">Johdon näkymä</button>
+      </div>
+
+      <div id="tab-tehtavat">
+        <div class="filter-section">
+          <div class="filter-row">
+            <span class="filter-row-label">Tila</span>
+            <button class="chip active" data-val="kaikki" onclick="setF('status','kaikki',this)">Kaikki</button>
+            <button class="chip" data-val="Ei aloitettu" onclick="setF('status','Ei aloitettu',this)">Ei aloitettu</button>
+            <button class="chip" data-val="Käynnissä" onclick="setF('status','Käynnissä',this)">Käynnissä</button>
+            <button class="chip" data-val="Valmis" onclick="setF('status','Valmis',this)">Valmis</button>
+          </div>
+          <div class="filter-row">
+            <span class="filter-row-label">Prioriteetti</span>
+            <button class="chip active" data-val="kaikki" onclick="setF('prio','kaikki',this)">Kaikki</button>
+            <button class="chip" data-val="Kriittinen" onclick="setF('prio','Kriittinen',this)">Kriittinen</button>
+            <button class="chip" data-val="Korkea" onclick="setF('prio','Korkea',this)">Korkea</button>
+            <button class="chip" data-val="Normaali" onclick="setF('prio','Normaali',this)">Normaali</button>
+            <button class="chip" data-val="Matala" onclick="setF('prio','Matala',this)">Matala</button>
+          </div>
+          <div class="filter-row">
+            <span class="filter-row-label">Kategoria</span>
+            <button class="chip active" data-val="kaikki" onclick="setF('cat','kaikki',this)">Kaikki</button>
+            <button class="chip" data-val="Salesforce" onclick="setF('cat','Salesforce',this)">Salesforce</button>
+            <button class="chip" data-val="MyOiva" onclick="setF('cat','MyOiva',this)">MyOiva</button>
+            <button class="chip" data-val="Puhelinvaihde" onclick="setF('cat','Puhelinvaihde',this)">Puhelinvaihde</button>
+            <button class="chip" data-val="Hausvise" onclick="setF('cat','Hausvise',this)">Hausvise</button>
+            <button class="chip" data-val="IT" onclick="setF('cat','IT',this)">IT</button>
+            <button class="chip" data-val="Talous" onclick="setF('cat','Talous',this)">Talous</button>
+            <button class="chip" data-val="Markkinointi" onclick="setF('cat','Markkinointi',this)">Markkinointi</button>
+            <button class="chip" data-val="Koulutus" onclick="setF('cat','Koulutus',this)">Koulutus</button>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="search-input" placeholder="Hae tehtäviä..." oninput="setSearch(this.value)">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th onclick="sortBy('name')">Tehtävä ↕</th>
+              <th onclick="sortBy('cat')">Kategoria ↕</th>
+              <th onclick="sortBy('status')">Tila ↕</th>
+              <th onclick="sortBy('prio')" class="col-hide">Prioriteetti ↕</th>
+              <th class="col-hide">Edistyminen</th>
+              <th onclick="sortBy('owner')" class="col-hide">Vastuu ↕</th>
+              <th onclick="sortBy('due')" class="col-hide">Määräpäivä ↕</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="empty-state" id="empty" style="display:none"><div style="font-size:30px;margin-bottom:8px">🔍</div><div>Ei tuloksia</div></div>
+        </div>
+        <div class="card-list" id="card-list"></div>
+      </div>
+
+      <div id="tab-gantt" style="display:none">
+        <div class="gantt-wrap"><div id="gantt-table"></div></div>
+      </div>
+      <div id="tab-johto" style="display:none">
+        <div class="mgmt-grid" id="mgmt-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-bg" id="task-modal" onclick="closeTaskMod(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="task-modal-title">Lisää tehtävä</div>
+    <input type="hidden" id="edit-id" value="-1">
+    <div class="fg"><label>Tehtävän nimi *</label><input class="fi" id="f-name" placeholder="Tehtävän kuvaus..."></div>
+    <div class="frow">
+      <div class="fg"><label>Tila</label>
+        <select class="fsel" id="f-status" onchange="if(this.value==='Valmis')document.getElementById('f-pct').value=100;else if(this.value==='Ei aloitettu')document.getElementById('f-pct').value=0;"><option>Ei aloitettu</option><option>Käynnissä</option><option>Valmis</option></select>
+      </div>
+      <div class="fg"><label>% Valmis</label>
+        <select class="fsel" id="f-pct">
+          <option value="0">0%</option>
+          <option value="25">25%</option>
+          <option value="50">50%</option>
+          <option value="75">75%</option>
+          <option value="100">100%</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Kategoria</label>
+        <select class="fsel" id="f-cat">
+          <option>Salesforce</option><option>MyOiva</option><option>Puhelinvaihde</option>
+          <option>Hausvise</option><option>IT</option><option>Talous</option>
+          <option>Markkinointi</option><option>Koulutus</option><option>Muu</option>
+        </select>
+      </div>
+      <div class="fg"><label>Prioriteetti</label>
+        <select class="fsel" id="f-prio"><option>Normaali</option><option>Kriittinen</option><option>Korkea</option><option>Matala</option></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Aloituspäivä</label><input class="fi" id="f-start" type="date"></div>
+      <div class="fg"><label>Määräpäivä</label><input class="fi" id="f-due" type="date"></div>
+    </div>
+    <div class="fg"><label>Vastuu</label><input class="fi" id="f-owner" placeholder="Henkilö tai tiimi..."></div>
+    <div class="fg"><label>Muistiinpanot</label><textarea class="fta" id="f-notes" placeholder="Lisätiedot..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-del" id="btn-del" onclick="delTask()" style="display:none">🗑 Poista</button>
+      <button class="btn btn-outline" onclick="closeTaskMod()">Peruuta</button>
+      <button class="btn btn-red" onclick="saveTask()">Tallenna</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="modal-bg" id="proj-modal" onclick="closeProjMod(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="proj-modal-title">Uusi projekti</div>
+    <input type="hidden" id="proj-edit-id" value="-1">
+    <div class="fg"><label>Projektin nimi *</label><input class="fi" id="proj-name" placeholder="esim. Oiva Helsinki haltuunotto"></div>
+    <div class="fg"><label>Väri</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px" id="color-picker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-del" id="proj-del-btn" onclick="delProject()" style="display:none">🗑 Poista projekti</button>
+      <button class="btn btn-outline" onclick="closeProjMod()">Peruuta</button>
+      <button class="btn btn-red" onclick="saveProject()">Tallenna</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLONE MODAL -->
+<div class="modal-bg" id="clone-modal" onclick="closeCloneMod(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">⎘ Kloonaa projekti</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Kopioi kaikki tehtävät uuteen projektiin. Päivämäärät tyhjennetään, muut tiedot säilyvät.</p>
+    <div class="fg"><label>Uuden projektin nimi *</label><input class="fi" id="clone-name" placeholder="Uuden projektin nimi..."></div>
+    <div class="fg"><label>Väri</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px" id="clone-color-picker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeCloneMod()">Peruuta</button>
+      <button class="btn btn-red" onclick="doClone()">Kloonaa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ─────────────────────────────────────────────────
+const COLORS={Salesforce:'#1967d2',MyOiva:'#7b1fa2',Puhelinvaihde:'#c62828',Hausvise:'#2e7d32',IT:'#0277bd',Talous:'#f9a825',Markkinointi:'#ad1457',Koulutus:'#00695c',Muu:'#546e7a'};
+const PROJ_COLORS=['#d93025','#1967d2','#1e7e34','#e37400','#7b1fa2','#0277bd','#ad1457','#00695c','#546e7a','#c62828'];
+
+const INIT_TASKS=[
+  {name:"It Migraatio",cat:"IT",prio:"Korkea",status:"Ei aloitettu",pct:0,start:"2026-06-01",due:"2026-06-01",owner:"IT",notes:"Office, Sharepoint, SSO-kirjautuminen"},
+  {name:"Tiedostojen siirto Viilusta SharePointiin",cat:"IT",prio:"Korkea",status:"Ei aloitettu",pct:0,start:"2026-06-01",due:"2026-06-05",owner:"IT/Liiketoiminta",notes:"Siirtyvätkö Oivan kansiorakenteeseen?"},
+  {name:"Hausvise käyttöönotto",cat:"Hausvise",prio:"Korkea",status:"Valmis",pct:100,start:"2026-05-01",due:"2026-05-31",owner:"Talous",notes:"Hausvise käyttöönottokoulutettu"},
+  {name:"Hausvise MyOiva valmis",cat:"Hausvise",prio:"Normaali",status:"Käynnissä",pct:50,start:"2026-05-01",due:"2026-05-31",owner:"Talous",notes:"Kirjanpito ajan tasalla, osapuolet ja sidokset"},
+  {name:"www-sivut",cat:"Markkinointi",prio:"Normaali",status:"Käynnissä",pct:75,start:"2026-05-26",due:"2026-05-26",owner:"Markkinointi/Liiketoiminta",notes:"Uudet sivut tai toimipistekohtainen sivu"},
+  {name:"Viestintätyökalu",cat:"IT",prio:"Normaali",status:"Valmis",pct:100,start:"2026-05-05",due:"2026-05-05",owner:"Melina/IT",notes:"SSO kirjautuminen"},
+  {name:"Mepco käytössä",cat:"IT",prio:"Korkea",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"IT/Liiketoiminta",notes:"Työntekijöiden hallinta ja automaattinen siirto Salesforce"},
+  {name:"Käyttäjien luonti Salesforce",cat:"Salesforce",prio:"Kriittinen",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Petri/Melina",notes:"Käyttäjien manuaalinen lisäys"},
+  {name:"Asiakashinnastot toimitettu",cat:"Salesforce",prio:"Korkea",status:"Valmis",pct:100,start:"",due:"",owner:"Liiketoiminta",notes:"Yksikön vakihinnaston toimitus Petrille"},
+  {name:"Asiakashinnastot ajettu Salesforceen",cat:"Salesforce",prio:"Korkea",status:"Valmis",pct:100,start:"",due:"",owner:"Petri",notes:"Yleishinnaston vienti kaikkien asiakkaiden taakse"},
+  {name:"Tunnistetut sähköpostiosoitteet",cat:"Salesforce",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Liiketoiminta",notes:"Asiakaspalvelu, Vastikevalvonta, kirjanpito"},
+  {name:"Email-to-Case Salesforce",cat:"Salesforce",prio:"Korkea",status:"Käynnissä",pct:25,start:"2026-04-30",due:"2026-05-15",owner:"Petri/Tuomas",notes:"Sähköpostien ohjaus Salesforceen"},
+  {name:"Jonojen luonti Salesforce",cat:"Salesforce",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Petri",notes:"Jonojen luonti ja henkilöiden lisääminen"},
+  {name:"Julkisten ryhmien luonti Salesforce",cat:"Salesforce",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Petri/Melina",notes:"Henkilöiden lisääminen julkisiin ryhmiin"},
+  {name:"Näkymien luonti Salesforce",cat:"Salesforce",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Petri/Melina",notes:"Henkilöille näkyvien näkymien luonti"},
+  {name:"Palkkioperusteet",cat:"Talous",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Liiketoiminta",notes:"Henkilöille maksettavat palkkioperusteet"},
+  {name:"Palkkioraportin automatisointi",cat:"Salesforce",prio:"Matala",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Petri",notes:"Palkkioraportit Salesforceen"},
+  {name:"Web-to-Case",cat:"Salesforce",prio:"Korkea",status:"Käynnissä",pct:75,start:"2026-04-01",due:"2026-05-15",owner:"Petri",notes:"Verkkosivujen lomakkeet Salesforceen"},
+  {name:"Verkkosivuliidit",cat:"Markkinointi",prio:"Normaali",status:"Käynnissä",pct:75,start:"2026-04-01",due:"2026-05-15",owner:"Petri",notes:"Verkkosivujen tarjouspyyntölomakkeet"},
+  {name:"Kustannuspaikka Salesforceen",cat:"Salesforce",prio:"Normaali",status:"Valmis",pct:100,start:"",due:"",owner:"Otto/Petri",notes:"Kustannuspaikkojen luonti Salesforceen"},
+  {name:"Netvisor-integraatio",cat:"Talous",prio:"Kriittinen",status:"Valmis",pct:100,start:"2026-05-01",due:"2026-05-01",owner:"Stefan",notes:"Laskutusaineiston siirto Salesforce-Netvisor"},
+  {name:"Puhelinvaihde",cat:"Puhelinvaihde",prio:"Korkea",status:"Käynnissä",pct:25,start:"2026-04-30",due:"2026-06-01",owner:"Liiketoiminta",notes:"Mikä operaattori ja yhteyshenkilöt"},
+  {name:"Voice flow päivitys",cat:"Puhelinvaihde",prio:"Normaali",status:"Käynnissä",pct:25,start:"2026-04-30",due:"2026-06-01",owner:"Petri",notes:"Uuden yksikön numeroiden vienti"},
+  {name:"Puhelinnumerot",cat:"Puhelinvaihde",prio:"Normaali",status:"Käynnissä",pct:25,start:"2026-04-30",due:"2026-05-01",owner:"Liiketoiminta",notes:"Mitä numeroita käytössä"},
+  {name:"Puhelinvaihteen siirtopäivä",cat:"Puhelinvaihde",prio:"Normaali",status:"Käynnissä",pct:25,start:"2026-06-01",due:"",owner:"Liiketoiminta/Tuomas",notes:"Mistä päivästä alkaen numerot siirretään"},
+  {name:"Moontalk käyttöön",cat:"Puhelinvaihde",prio:"Matala",status:"Ei aloitettu",pct:0,start:"2026-06-01",due:"",owner:"Liiketoiminta",notes:"Tuleeko isännöitsijöille Moontalk käyttöön?"},
+  {name:"Moontalk SIM-hankinta",cat:"Puhelinvaihde",prio:"Matala",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Tuomas",notes:""},
+  {name:"Moontalk-koulutus pvm",cat:"Koulutus",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"2026-06-01",due:"2026-06-01",owner:"Tuomas",notes:"Sovitut koulutuspäivät"},
+  {name:"Moontalk toimistonumeron siirto",cat:"Puhelinvaihde",prio:"Matala",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Petri",notes:"Mikäli vanhat numerot säilytetään"},
+  {name:"Muutostöiden käsittely",cat:"Salesforce",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Liiketoiminta",notes:"Oivan malli vai yksikön oma toimintamalli?"},
+  {name:"Huoltopyyntöjen automatisointi",cat:"Salesforce",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Liiketoiminta",notes:"Huoltopyyntöjen automatisoitu käsittely"},
+  {name:"Tiedote Huoltoyhtiöille",cat:"Muu",prio:"Matala",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Liiketoiminta",notes:"Yksikkö lähettää tiedotteen kaikille huoltoyhtiöille"},
+  {name:"Herätysjuhla henkilöstölle",cat:"Muu",prio:"Korkea",status:"Ei aloitettu",pct:0,start:"2026-05-19",due:"2026-05-19",owner:"Liiketoiminta/Petri",notes:"Yhtiön strategia, Salesforcen ja MyOivan esittely"},
+  {name:"Salesforce SSO",cat:"Salesforce",prio:"Kriittinen",status:"Valmis",pct:100,start:"2026-05-05",due:"2026-05-05",owner:"IT",notes:"Aarteen käyttäjät lisätty external usereina"},
+  {name:"Salesforce-koulutus 1",cat:"Koulutus",prio:"Korkea",status:"Ei aloitettu",pct:0,start:"2026-05-25",due:"2026-05-31",owner:"Petri/Melina",notes:"Palvelupyynnöt, tehtävät, huoltopyynnöt"},
+  {name:"Salesforce-koulutus 2",cat:"Koulutus",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"2026-05-25",due:"2026-05-31",owner:"Toni Suorsa",notes:"Muutostöiden käsittely ja laskutus"},
+  {name:"Salesforce-koulutus 3",cat:"Koulutus",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"2026-05-25",due:"2026-05-31",owner:"Melina",notes:"Viestintätyökalu"},
+  {name:"Salesforce-koulutus 4",cat:"Koulutus",prio:"Matala",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Tero",notes:"Kokouskoneen käyttö"},
+  {name:"Salesforce-koulutus 5",cat:"Koulutus",prio:"Normaali",status:"Käynnissä",pct:25,start:"2026-04-30",due:"2026-04-30",owner:"Kirjanpitopäällikkö",notes:"SF Voice"},
+  {name:"MyOiva käyttöönotto",cat:"MyOiva",prio:"Kriittinen",status:"Ei aloitettu",pct:0,start:"2026-06-02",due:"2026-06-02",owner:"Liiketoiminta",notes:"Asiakaskohtainen Näytä MyOiva päälle"},
+  {name:"MyOiva asiakastiedote",cat:"MyOiva",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Liiketoiminta/Susanna",notes:"Asiakastiedote MyOivan hyödyistä"},
+  {name:"MyOiva Webinaarikutsut",cat:"MyOiva",prio:"Matala",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Susanna",notes:"Hallituksen jäsenet saavat kutsut"},
+  {name:"Sharepoint linkitykset",cat:"IT",prio:"Normaali",status:"Ei aloitettu",pct:0,start:"",due:"",owner:"Petri/Melina",notes:"Salesforce-Sharepoint-linkitykset MyOivaa varten"},
+];
+
+// ── SUPABASE ─────────────────────────────────────────────────
+const SB_URL = 'https://sjqfnfbracleablbtygz.supabase.co';
+const SB_KEY = 'sb_publishable_HANBc61XKPjofhZtkQtbew_VB4qyIFL';
+
+async function sbGet(table, query='') {
+  const r = await fetch(SB_URL+'/rest/v1/'+table+'?'+query+'&order=id', {
+    headers: {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+  });
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function sbPost(table, body) {
+  const r = await fetch(SB_URL+'/rest/v1/'+table, {
+    method:'POST',
+    headers: {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function sbPatch(table, id, body) {
+  const r = await fetch(SB_URL+'/rest/v1/'+table+'?id=eq.'+id, {
+    method:'PATCH',
+    headers: {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function sbDelete(table, id) {
+  const r = await fetch(SB_URL+'/rest/v1/'+table+'?id=eq.'+id, {
+    method:'DELETE',
+    headers: {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+  });
+  if(!r.ok) throw new Error(await r.text());
+}
+
+// ── STATE ─────────────────────────────────────────────────────
+const LS_KEY = 'haltuunotto-v4';
+
+// Convert DB row -> app task object
+function dbToTask(row) {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    name: row.name,
+    cat: row.cat||'Muu',
+    prio: row.prio||'Normaali',
+    status: row.status||'Ei aloitettu',
+    pct: row.pct||0,
+    start: row.start_date||'',
+    due: row.due_date||'',
+    owner: row.owner||'',
+    notes: row.notes||''
+  };
+}
+// Convert app task -> DB row
+function taskToDb(t) {
+  return {
+    project_id: t.projectId,
+    name: t.name,
+    cat: t.cat,
+    prio: t.prio,
+    status: t.status,
+    pct: t.pct,
+    start_date: t.start||'',
+    due_date: t.due||'',
+    owner: t.owner||'',
+    notes: t.notes||''
+  };
+}
+function dbToProject(row) {
+  return { id: row.id, name: row.name, color: row.color||'#d93025' };
+}
+
+let state = { projects:[], tasks:[], nextProjectId:1, nextTaskId:1 };
+let currentProjectId = null;
+let filters = {status:new Set(), prio:new Set(), cat:new Set()};
+let searchQ = '', sortK = null, sortAsc = true;
+let selectedProjColor = PROJ_COLORS[0];
+let selectedCloneColor = PROJ_COLORS[1];
+let _sbEnabled = true;
+
+// Save to both localStorage and Supabase
+const saveLocal = () => localStorage.setItem(LS_KEY, JSON.stringify(state));
+
+async function save() {
+  saveLocal();
+}
+
+// Load from Supabase, fall back to localStorage
+async function loadFromSupabase() {
+  try {
+    const [projects, tasks] = await Promise.all([
+      sbGet('projects', 'select=*'),
+      sbGet('tasks', 'select=*')
+    ]);
+    state.projects = projects.map(dbToProject);
+    state.tasks = tasks.map(dbToTask);
+    state.nextProjectId = Math.max(0, ...state.projects.map(p=>p.id)) + 1;
+    state.nextTaskId = Math.max(0, ...state.tasks.map(t=>t.id)) + 1;
+    saveLocal();
+    return true;
+  } catch(e) {
+    console.warn('Supabase load failed, using localStorage:', e.message);
+    _sbEnabled = false;
+    return false;
+  }
+}
+
+// ── SYNC HELPERS ─────────────────────────────────────────────
+async function syncAddProject(p) {
+  if(!_sbEnabled) return;
+  try {
+    const rows = await sbPost('projects', {name:p.name, color:p.color});
+    if(rows&&rows[0]) { p.id = rows[0].id; saveLocal(); renderProjects(); }
+  } catch(e) { console.warn('syncAddProject failed:', e.message); }
+}
+async function syncUpdateProject(p) {
+  if(!_sbEnabled) return;
+  try { await sbPatch('projects', p.id, {name:p.name, color:p.color}); }
+  catch(e) { console.warn('syncUpdateProject failed:', e.message); }
+}
+async function syncDeleteProject(id) {
+  if(!_sbEnabled) return;
+  try { await sbDelete('projects', id); }
+  catch(e) { console.warn('syncDeleteProject failed:', e.message); }
+}
+async function syncAddTask(t) {
+  if(!_sbEnabled) return;
+  try {
+    const rows = await sbPost('tasks', taskToDb(t));
+    if(rows&&rows[0]) { t.id = rows[0].id; saveLocal(); renderTable(); }
+  } catch(e) { console.warn('syncAddTask failed:', e.message); }
+}
+async function syncUpdateTask(t) {
+  if(!_sbEnabled) return;
+  try { await sbPatch('tasks', t.id, taskToDb(t)); }
+  catch(e) { console.warn('syncUpdateTask failed:', e.message); }
+}
+async function syncDeleteTask(id) {
+  if(!_sbEnabled) return;
+  try { await sbDelete('tasks', id); }
+  catch(e) { console.warn('syncDeleteTask failed:', e.message); }
+}
+
+// ── UTILS ─────────────────────────────────────────────────────
+const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt = d => { if(!d) return '—'; const[y,m,day]=d.split('-'); return `${day}.${m}.${y}`; };
+const today = () => new Date().toISOString().slice(0,10);
+const soon = () => { const d=new Date(); d.setDate(d.getDate()+7); return d.toISOString().slice(0,10); };
+const sCls = s => s==='Valmis'?'s-valmis':s==='Käynnissä'?'s-kaynnissa':'s-ei';
+const pCls = p => ({Kriittinen:'p-kriittinen',Korkea:'p-korkea',Normaali:'p-normaali',Matala:'p-matala'})[p]||'p-normaali';
+const projTasks = id => state.tasks.filter(t => t.projectId === id);
+
+// ── PROJECTS ──────────────────────────────────────────────────
+function renderProjects() {
+  const list = document.getElementById('project-list');
+  list.innerHTML = '';
+  state.projects.forEach(p => {
+    const tasks = projTasks(p.id);
+    const done = tasks.filter(t=>t.status==='Valmis').length;
+    const div = document.createElement('div');
+    div.className = 'project-item' + (p.id===currentProjectId?' active':'');
+    div.onclick = () => selectProject(p.id);
+    div.innerHTML = `
+      <div class="proj-dot" style="background:${p.color}"></div>
+      <span class="proj-name">${esc(p.name)}</span>
+      <span class="proj-count">${done}/${tasks.length}</span>
+      <div class="proj-actions" onclick="event.stopPropagation()">
+        <button class="proj-icon-btn" onclick="openEditProject(${p.id})" title="Muokkaa">✏️</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function selectProject(id) {
+  currentProjectId = id;
+  filters = {status:new Set(), prio:new Set(), cat:new Set()};
+  searchQ = '';
+  sortK = null;
+  // Reset filter chips
+  document.querySelectorAll('.filter-row .chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.val==='kaikki');
+  });
+  document.querySelector('.search-input').value = '';
+  const p = state.projects.find(x=>x.id===id);
+  document.getElementById('header-project-name').textContent = p?.name || '';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('project-view').style.display = 'block';
+  document.getElementById('btn-back').style.display = '';
+  document.getElementById('btn-clone').style.display = '';
+  document.getElementById('btn-csv').style.display = '';
+  document.getElementById('btn-add-proj').style.display = 'none';
+  document.getElementById('btn-add-task').style.display = '';
+  // Reset tabs
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab')[0].classList.add('active');
+  document.getElementById('tab-tehtavat').style.display='block';
+  document.getElementById('tab-gantt').style.display='none';
+  document.getElementById('tab-johto').style.display='none';
+  renderProjects();
+  renderStats();
+  renderTable();
+}
+
+function openNewProject() {
+  document.getElementById('proj-modal-title').textContent = 'Uusi projekti';
+  document.getElementById('proj-edit-id').value = -1;
+  document.getElementById('proj-name').value = '';
+  document.getElementById('proj-del-btn').style.display = 'none';
+  selectedProjColor = PROJ_COLORS[0];
+  renderColorPicker('color-picker', PROJ_COLORS, selectedProjColor, c=>{ selectedProjColor=c; renderColorPicker('color-picker',PROJ_COLORS,selectedProjColor,arguments.callee); });
+  document.getElementById('proj-modal').classList.add('open');
+}
+
+function openEditProject(id) {
+  const p = state.projects.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('proj-modal-title').textContent = 'Muokkaa projektia';
+  document.getElementById('proj-edit-id').value = id;
+  document.getElementById('proj-name').value = p.name;
+  document.getElementById('proj-del-btn').style.display = 'inline-block';
+  selectedProjColor = p.color;
+  renderColorPicker('color-picker', PROJ_COLORS, selectedProjColor, c=>{ selectedProjColor=c; renderColorPicker('color-picker',PROJ_COLORS,selectedProjColor,arguments.callee); });
+  document.getElementById('proj-modal').classList.add('open');
+}
+
+function saveProject() {
+  const name = document.getElementById('proj-name').value.trim();
+  if (!name) { alert('Projektin nimi vaaditaan.'); return; }
+  const id = parseInt(document.getElementById('proj-edit-id').value);
+  if (id === -1) {
+    const newProj = {id: state.nextProjectId++, name, color: selectedProjColor};
+    state.projects.push(newProj);
+    saveLocal();
+    renderProjects();
+    renderDashboard();
+    selectProject(newProj.id);
+    syncAddProject(newProj);
+  } else {
+    const p = state.projects.find(x=>x.id===id);
+    if (p) { p.name=name; p.color=selectedProjColor; syncUpdateProject(p); }
+    saveLocal();
+    if (currentProjectId===id) document.getElementById('header-project-name').textContent=name;
+    renderProjects();
+    if(document.getElementById('dashboard').style.display!=='none') renderDashboard();
+  }
+  closeProjMod();
+}
+
+function delProject() {
+  const id = parseInt(document.getElementById('proj-edit-id').value);
+  syncDeleteProject(id);
+  state.projects = state.projects.filter(p=>p.id!==id);
+  state.tasks = state.tasks.filter(t=>t.projectId!==id);
+  saveLocal();
+  if (currentProjectId===id) {
+    currentProjectId = state.projects[0]?.id ?? null;
+    if (currentProjectId) selectProject(currentProjectId);
+    else {
+      showDashboard();
+    }
+  } else {
+    renderProjects();
+  }
+  closeProjMod();
+}
+
+function closeProjMod(e) {
+  if (!e || e.target===document.getElementById('proj-modal'))
+    document.getElementById('proj-modal').classList.remove('open');
+}
+
+// ── CLONE ─────────────────────────────────────────────────────
+function cloneProject() {
+  const p = state.projects.find(x=>x.id===currentProjectId);
+  if (!p) return;
+  document.getElementById('clone-name').value = p.name + ' (kopio)';
+  selectedCloneColor = PROJ_COLORS[(PROJ_COLORS.indexOf(p.color)+1) % PROJ_COLORS.length];
+  renderColorPicker('clone-color-picker', PROJ_COLORS, selectedCloneColor, c=>{ selectedCloneColor=c; renderColorPicker('clone-color-picker',PROJ_COLORS,selectedCloneColor,arguments.callee); });
+  document.getElementById('clone-modal').classList.add('open');
+}
+
+function doClone() {
+  const name = document.getElementById('clone-name').value.trim();
+  if (!name) { alert('Projektin nimi vaaditaan.'); return; }
+  const newId = state.nextProjectId++;
+  state.projects.push({id:newId, name, color:selectedCloneColor});
+  // Copy tasks WITHOUT dates
+  const src = projTasks(currentProjectId);
+  src.forEach(t => {
+    const ct = {...t, id:state.nextTaskId++, projectId:newId, start:'', due:''};
+    state.tasks.push(ct);
+    syncAddTask(ct);
+  });
+  saveLocal();
+  renderProjects();
+  selectProject(newId);
+  closeCloneMod();
+}
+
+function closeCloneMod(e) {
+  if (!e || e.target===document.getElementById('clone-modal'))
+    document.getElementById('clone-modal').classList.remove('open');
+}
+
+// ── COLOR PICKER ──────────────────────────────────────────────
+function renderColorPicker(containerId, colors, selected, onChange) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = colors.map(c => `
+    <div onclick="(${onChange.toString()})(this.dataset.color); this.closest('[id]').querySelectorAll('.color-swatch').forEach(s=>s.style.outline='none'); this.style.outline='3px solid #000';"
+      class="color-swatch" data-color="${c}"
+      style="width:26px;height:26px;border-radius:50%;background:${c};cursor:pointer;outline:${c===selected?'3px solid #000':'none'};outline-offset:2px;transition:outline .1s;">
+    </div>
+  `).join('');
+}
+
+// ── FILTERS ───────────────────────────────────────────────────
+function setF(key, val, btn) {
+  if (val==='kaikki') {
+    filters[key].clear();
+  } else {
+    filters[key].has(val) ? filters[key].delete(val) : filters[key].add(val);
+  }
+  const row = btn.closest('.filter-row');
+  const allChip = row.querySelector('[data-val="kaikki"]');
+  row.querySelectorAll('.chip:not([data-val="kaikki"])').forEach(c => {
+    c.classList.toggle('active', filters[key].has(c.dataset.val));
+  });
+  if (filters[key].size===0) { allChip.classList.add('active'); }
+  else { allChip.classList.remove('active'); }
+  renderTable();
+  rerenderActiveTab();
+}
+function rerenderActiveTab() {
+  const activeTab = document.querySelector('.tab.active');
+  if (!activeTab) return;
+  const txt = activeTab.textContent.trim();
+  if (txt === 'Gantt') renderGantt();
+  else if (txt === 'Johdon näkymä') renderMgmt();
+}
+function setSearch(v) { searchQ=v.toLowerCase(); renderTable(); rerenderActiveTab(); }
+function sortBy(k) { sortK===k?sortAsc=!sortAsc:(sortK=k,sortAsc=true); renderTable(); rerenderActiveTab(); }
+
+function filtered() {
+  if(!currentProjectId) return [];
+  let r = projTasks(currentProjectId).filter(t => {
+    if (filters.status.size>0 && !filters.status.has(t.status)) return false;
+    if (filters.prio.size>0 && !filters.prio.has(t.prio)) return false;
+    if (filters.cat.size>0 && !filters.cat.has(t.cat)) return false;
+    if (searchQ && !t.name.toLowerCase().includes(searchQ) && !(t.owner||'').toLowerCase().includes(searchQ) && !(t.notes||'').toLowerCase().includes(searchQ)) return false;
+    return true;
+  });
+  if (sortK) r.sort((a,b)=>{const va=(a[sortK]||'').toString(),vb=(b[sortK]||'').toString();return sortAsc?va.localeCompare(vb,'fi'):vb.localeCompare(va,'fi');});
+  return r;
+}
+
+// ── STATS ─────────────────────────────────────────────────────
+function renderStats() {
+  if(!currentProjectId) return;
+  const tasks = projTasks(currentProjectId);
+  const tot=tasks.length, done=tasks.filter(t=>t.status==='Valmis').length,
+        act=tasks.filter(t=>t.status==='Käynnissä').length,
+        pend=tasks.filter(t=>t.status==='Ei aloitettu').length;
+  const avg = tot ? Math.round(tasks.reduce((s,t)=>s+t.pct,0)/tot) : 0;
+  document.getElementById('stats-row').innerHTML=`
+    <div class="stat"><div class="stat-label">Yhteensä</div><div class="stat-val" style="color:#1967d2">${tot}</div><div class="stat-sub">tehtävää · ${avg}% valmis</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${avg}%;background:#1967d2"></div></div></div>
+    <div class="stat"><div class="stat-label">Valmis</div><div class="stat-val" style="color:var(--green)">${done}</div><div class="stat-sub">${tot?Math.round(done/tot*100):0}% projekteista</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${tot?Math.round(done/tot*100):0}%;background:var(--green)"></div></div></div>
+    <div class="stat"><div class="stat-label">Käynnissä</div><div class="stat-val" style="color:var(--red)">${act}</div><div class="stat-sub">${tot?Math.round(act/tot*100):0}% projekteista</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${tot?Math.round(act/tot*100):0}%;background:var(--red)"></div></div></div>
+    <div class="stat"><div class="stat-label">Ei aloitettu</div><div class="stat-val" style="color:var(--muted)">${pend}</div><div class="stat-sub">${tot?Math.round(pend/tot*100):0}% projekteista</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${tot?Math.round(pend/tot*100):0}%;background:var(--muted)"></div></div></div>
+  `;
+}
+
+// ── TABLE ─────────────────────────────────────────────────────
+function renderTable() {
+  if(!currentProjectId) return;
+  const rows = filtered();
+  const tbody = document.getElementById('tbody');
+  const cl = document.getElementById('card-list');
+  const td=today(), sd=soon();
+  tbody.innerHTML='';
+  cl.innerHTML='';
+  document.getElementById('empty').style.display=rows.length?'none':'block';
+
+  const CATS=['Salesforce','MyOiva','Puhelinvaihde','Hausvise','IT','Talous','Markkinointi','Koulutus','Muu'];
+  const PRIOS=['Kriittinen','Korkea','Normaali','Matala'];
+  const STATS=['Ei aloitettu','Käynnissä','Valmis'];
+
+  function makeCatOpts(cur){return CATS.map(x=>'<option value="'+x+'"'+(x===cur?' selected':'')+'>'+x+'</option>').join('');}
+  function makePrioOpts(cur){return PRIOS.map(x=>'<option value="'+x+'"'+(x===cur?' selected':'')+'>'+x+'</option>').join('');}
+  function makeStatOpts(cur){return STATS.map(x=>'<option value="'+x+'"'+(x===cur?' selected':'')+'>'+x+'</option>').join('');}
+  function makePctOpts(cur){return [0,25,50,75,100].map(x=>'<option value="'+x+'"'+(x===cur?' selected':'')+'>'+x+'%</option>').join('');}
+
+  rows.forEach(function(t) {
+    var sc=sCls(t.status), pc=pCls(t.prio);
+    var fcol=t.pct===100?'var(--green)':t.pct>=50?'var(--orange)':'var(--blue)';
+    var dc='';
+    if(t.due&&t.due<td&&t.status!=='Valmis') dc='date-over';
+    else if(t.due&&t.due<=sd&&t.status!=='Valmis') dc='date-soon';
+    var cc=COLORS[t.cat]||'#546e7a';
+
+    // TABLE ROW
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td><div class="task-name">'+esc(t.name)+'</div>'+(t.notes?'<div class="task-note">'+esc(t.notes.slice(0,55))+(t.notes.length>55?'…':'')+'</div>':'')+'</td>'+
+      '<td><select class="isel" style="background-color:'+cc+'18;color:'+cc+'" onchange="iUpd('+t.id+',&quot;cat&quot;,this.value)">'+makeCatOpts(t.cat)+'</select></td>'+
+      '<td><select class="isel '+sc+'" onchange="iStatus('+t.id+',this.value)">'+makeStatOpts(t.status)+'</select></td>'+
+      '<td class="col-hide"><select class="isel '+pc+'" onchange="iUpd('+t.id+',&quot;prio&quot;,this.value)">'+makePrioOpts(t.prio)+'</select></td>'+
+      '<td class="col-hide"><select class="isel" style="background:var(--surface2);color:var(--text)" onchange="iPct('+t.id+',this.value)">'+makePctOpts(t.pct)+'</select></td>'+
+      '<td class="col-hide"><span style="font-size:11px;color:var(--blue)">'+esc(t.owner||'—')+'</span></td>'+
+      '<td class="col-hide"><input type="date" class="idate '+dc+'" value="'+(t.due||'')+'" onchange="iUpd('+t.id+',&quot;due&quot;,this.value)"></td>'+
+      '<td><div class="row-act">'+
+        '<button class="ib" onclick="openEdit('+t.id+')">✏️</button>'+
+        '<button class="ib del" onclick="confirmDel('+t.id+')">🗑</button>'+
+      '</div></td>';
+    tbody.appendChild(tr);
+
+    // MOBILE CARD
+    var card=document.createElement('div');
+    card.className='task-card';
+    card.innerHTML=
+      '<div class="card-top">'+
+        '<div>'+
+          '<div class="card-name">'+esc(t.name)+'</div>'+
+        '</div>'+
+        '<select class="isel '+sc+'" style="flex-shrink:0" onchange="iStatus('+t.id+',this.value)">'+makeStatOpts(t.status)+'</select>'+
+      '</div>'+
+      '<div class="card-row">'+
+        '<span class="card-lbl">Kategoria</span>'+
+        '<select class="isel" style="background-color:'+cc+'18;color:'+cc+'" onchange="iUpd('+t.id+',&quot;cat&quot;,this.value)">'+makeCatOpts(t.cat)+'</select>'+
+        '<select class="isel '+pc+'" onchange="iUpd('+t.id+',&quot;prio&quot;,this.value)">'+makePrioOpts(t.prio)+'</select>'+
+      '</div>'+
+      '<div class="card-row">'+
+        '<span class="card-lbl">Vastuu</span>'+
+        '<span style="font-size:12px;color:var(--blue);font-weight:500">'+esc(t.owner||'—')+'</span>'+
+      '</div>'+
+      '<div class="card-row">'+
+        '<span class="card-lbl">Edistyminen</span>'+
+        '<select class="isel" style="background:var(--surface2);color:var(--text)" onchange="iPct('+t.id+',this.value)">'+makePctOpts(t.pct)+'</select>'+
+      '</div>'+
+      (t.due?'<div class="card-row"><span class="card-lbl">Määräpäivä</span><input type="date" class="idate '+dc+'" value="'+t.due+'" onchange="iUpd('+t.id+',&quot;due&quot;,this.value)"></div>':'')+
+      (t.notes?'<div class="card-row"><span class="card-lbl">Muistiinpanot</span><span style="font-size:12px;color:var(--text);line-height:1.4">'+esc(t.notes)+'</span></div>':'')+
+      '<div class="card-foot">'+
+        '<button class="ib" onclick="openEdit('+t.id+')">✏️ Muokkaa</button>'+
+        '<button class="ib del" onclick="confirmDel('+t.id+')">🗑</button>'+
+      '</div>';
+    cl.appendChild(card);
+  });
+
+  if(!rows.length) cl.innerHTML='<div class="empty-state"><div style="font-size:28px;margin-bottom:8px">🔍</div><div>Ei tuloksia</div></div>';
+}
+
+
+function iUpd(id, key, val) {
+  const t=state.tasks.find(x=>x.id===id); if(!t)return;
+  t[key]=val; saveLocal(); syncUpdateTask(t); renderStats(); renderProjects();
+  if(key!=='due') renderTable();
+}
+function iStatus(id, val) {
+  const t=state.tasks.find(x=>x.id===id); if(!t)return;
+  t.status=val;
+  if(val==='Valmis') t.pct=100;
+  else if(val==='Ei aloitettu') t.pct=0;
+  saveLocal(); syncUpdateTask(t); renderStats(); renderProjects(); renderTable();
+  if(document.getElementById('dashboard').style.display!=='none') renderDashboard();
+  const activeTab = document.querySelector('.tab.active');
+  if(activeTab){const txt=activeTab.textContent.trim();if(txt==='Johdon näkymä')renderMgmt();else if(txt==='Gantt')renderGantt();}
+}
+function iPct(id, val) {
+  const t=state.tasks.find(x=>x.id===id); if(!t)return;
+  t.pct=parseInt(val);
+  if(t.pct===100) t.status='Valmis';
+  else if(t.pct===0) t.status='Ei aloitettu';
+  else if(t.status==='Valmis'||t.status==='Ei aloitettu') t.status='Käynnissä';
+  saveLocal(); syncUpdateTask(t); renderStats(); renderProjects(); renderTable();
+}
+let _pendingDeleteId = null;
+let _pendingDeleteFn = null;
+function showConfirm(msg, fn) {
+  _pendingDeleteFn = fn;
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+function confirmOk() {
+  if(_pendingDeleteFn) _pendingDeleteFn();
+  _pendingDeleteFn = null;
+  closeConfirm();
+}
+function closeConfirm() {
+  document.getElementById('confirm-modal').classList.remove('open');
+}
+function confirmDel(id) {
+  showConfirm('Tehtävä poistetaan pysyvästi.', () => {
+    syncDeleteTask(id);
+    state.tasks=state.tasks.filter(t=>t.id!==id);
+    saveLocal();
+    if(currentProjectId){ renderStats(); renderTable(); }
+    renderProjects();
+    const activeTab=document.querySelector('.tab.active');
+    if(activeTab){const txt=activeTab.textContent.trim();if(txt==='Gantt')renderGantt();else if(txt==='Johdon näkymä')renderMgmt();}
+    if(document.getElementById('dashboard').style.display!=='none') renderDashboard();
+  });
+}
+
+// ── GANTT ─────────────────────────────────────────────────────
+function renderGantt() {
+  if(!currentProjectId) return;
+  const allRows = filtered(); // respects current filters
+  const wd = allRows.filter(t=>t.start||t.due).sort((a,b)=>(a.start||a.due).localeCompare(b.start||b.due));
+  const noDate = allRows.filter(t=>!t.start&&!t.due);
+
+  const wrap = document.getElementById('gantt-table');
+
+  if (!allRows.length) {
+    wrap.innerHTML='<tr><td style="padding:40px;text-align:center;color:var(--muted)">Ei tehtäviä valituilla suodattimilla</td></tr>';
+    return;
+  }
+
+  // Compute date range from tasks that have dates
+  let minD, maxD;
+  if (wd.length) {
+    const all=wd.flatMap(t=>[t.start,t.due].filter(Boolean));
+    minD=new Date(all.reduce((a,b)=>a<b?a:b));
+    maxD=new Date(all.reduce((a,b)=>a>b?a:b));
+    minD.setDate(1); maxD.setMonth(maxD.getMonth()+1); maxD.setDate(0);
+  } else {
+    // No dates at all — use current month
+    minD=new Date(); minD.setDate(1);
+    maxD=new Date(minD); maxD.setMonth(maxD.getMonth()+2); maxD.setDate(0);
+  }
+
+  const total=Math.max((maxD-minD)/86400000,1);
+  const tpct=Math.min(100,Math.max(0,(new Date(today())-minD)/86400000/total*100));
+
+  const months=[];let d=new Date(minD);
+  while(d<=maxD){
+    months.push({label:`${d.toLocaleString('fi',{month:'short'})} ${d.getFullYear()}`,left:(d-minD)/86400000/total*100});
+    d=new Date(d);d.setMonth(d.getMonth()+1);
+  }
+
+  // Build month grid lines
+  const gridLines = months.map(m=>`<div style="position:absolute;left:${m.left}%;top:0;bottom:0;width:1px;background:var(--border);pointer-events:none"></div>`).join('');
+
+  let html=`<thead><tr>
+    <th style="min-width:190px;width:190px">Tehtävä</th>
+    <th style="min-width:85px;width:85px">Vastuu</th>
+    <th style="min-width:70px;width:70px">Tila</th>
+    <th style="position:relative;padding-top:20px;padding-bottom:6px">
+      ${months.map(m=>`<span class="gantt-mlbl" style="left:${m.left}%">${m.label}</span>`).join('')}&nbsp;
+    </th>
+  </tr></thead><tbody>`;
+
+  // Tasks WITH dates
+  wd.forEach(t=>{
+    const s=t.start?new Date(t.start):new Date(t.due);
+    const e=t.due?new Date(t.due):s;
+    const left=Math.max(0,(s-minD)/86400000/total*100);
+    const width=Math.max(0.8,(e-s)/86400000/total*100+0.5);
+    const barC=t.status==='Valmis'?'#1e7e34':t.status==='Käynnissä'?'#e37400':'#aaa';
+    const pctLabel = t.pct > 0 ? ` ${t.pct}%` : '';
+    html+=`<tr>
+      <td><div class="gantt-name" title="${esc(t.name)}">${esc(t.name)}</div></td>
+      <td><div style="font-size:11px;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px">${esc(t.owner||'—')}</div></td>
+      <td><span class="isel ${sCls(t.status)}" style="pointer-events:none;padding:2px 7px;border-radius:99px;font-size:10px">${t.status}</span></td>
+      <td style="position:relative;padding:5px 11px">
+        <div class="gantt-track" style="position:relative">
+          ${gridLines}
+          <div class="gantt-bar" style="left:${left}%;width:${width}%;background:${barC};z-index:1" title="${fmt(t.start)} – ${fmt(t.due)}">${width>8?fmt(t.due)+pctLabel:''}</div>
+          <div class="gantt-today" style="left:${tpct}%;z-index:2"></div>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  // Tasks WITHOUT dates — show as "unscheduled"
+  if (noDate.length) {
+    html+=`<tr><td colspan="4" style="padding:8px 11px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:var(--surface2);border-top:1px solid var(--border)">Ei aikataulutettuja (${noDate.length} kpl)</td></tr>`;
+    noDate.forEach(t=>{
+      html+=`<tr>
+        <td><div class="gantt-name" title="${esc(t.name)}">${esc(t.name)}</div></td>
+        <td><div style="font-size:11px;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px">${esc(t.owner||'—')}</div></td>
+        <td><span class="isel ${sCls(t.status)}" style="pointer-events:none;padding:2px 7px;border-radius:99px;font-size:10px">${t.status}</span></td>
+        <td style="padding:5px 11px"><div style="font-size:11px;color:var(--muted);font-style:italic">Ei päivämäärää</div></td>
+      </tr>`;
+    });
+  }
+
+  html+='</tbody>';
+  wrap.innerHTML = '<table class="gantt-tbl">' + html + '</table>';
+}
+
+// ── MGMT ──────────────────────────────────────────────────────
+function renderMgmt() {
+  if(!currentProjectId) return;
+  const allTasks = filtered(); // respects active filters
+  const container = document.getElementById('mgmt-grid');
+
+  if (!allTasks.length) {
+    container.innerHTML='<div style="color:var(--muted);padding:48px;text-align:center;grid-column:1/-1"><div style="font-size:32px;margin-bottom:8px">🔍</div>Ei tehtäviä valituilla suodattimilla</div>';
+    return;
+  }
+
+  // ── WEEKLY GROUPING ──────────────────────────────────────────
+  function getWeekStart(dateStr) {
+    const d = new Date(dateStr);
+    const day = d.getDay(); // 0=Sun
+    const diff = (day === 0) ? -6 : 1 - day; // Monday
+    d.setDate(d.getDate() + diff);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function weekKey(d) { return d.toISOString().slice(0,10); }
+  function fmtWeek(d) {
+    const end = new Date(d); end.setDate(end.getDate()+6);
+    const fmt2 = x => `${x.getDate()}.${x.getMonth()+1}.`;
+    return `${fmt2(d)}–${fmt2(end)}${end.getFullYear()}`;
+  }
+  function getWeekNum(d) {
+    const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = tmp.getUTCDay() || 7;
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(),0,1));
+    return Math.ceil((((tmp - yearStart) / 86400000) + 1)/7);
+  }
+
+  // Separate tasks with due dates and without
+  const withDue = allTasks.filter(t => t.due);
+  const noDue   = allTasks.filter(t => !t.due);
+
+  // Group by week of due date
+  const weekMap = {};
+  withDue.forEach(t => {
+    const ws = getWeekStart(t.due);
+    const key = weekKey(ws);
+    if (!weekMap[key]) weekMap[key] = {weekStart: ws, tasks: []};
+    weekMap[key].tasks.push(t);
+  });
+
+  const sortedWeeks = Object.keys(weekMap).sort();
+  const todayD = new Date(); todayD.setHours(0,0,0,0);
+
+  // ── OVERALL SUMMARY ──────────────────────────────────────────
+  const tot = allTasks.length;
+  const done = allTasks.filter(t=>t.status==='Valmis').length;
+  const act  = allTasks.filter(t=>t.status==='Käynnissä').length;
+  const avg  = Math.round(allTasks.reduce((s,t)=>s+t.pct,0)/tot);
+
+  let html = `<div style="grid-column:1/-1">`;
+
+  // Summary bar
+  html += `<div style="background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:16px 20px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+    <div style="flex:1;min-width:200px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600">Kokonaisedistyminen</span><span style="font-weight:700;color:var(--red)">${avg}%</span></div>
+      <div class="stat-bar" style="height:8px"><div class="stat-bar-fill" style="width:${avg}%;background:linear-gradient(90deg,var(--red),var(--orange))"></div></div>
+    </div>
+    <div style="display:flex;gap:16px;flex-shrink:0">
+      <div style="text-align:center"><div style="font-family:'Fraunces',serif;font-size:26px;color:var(--green)">${done}</div><div style="font-size:10px;color:var(--muted)">Valmis</div></div>
+      <div style="text-align:center"><div style="font-family:'Fraunces',serif;font-size:26px;color:var(--orange)">${act}</div><div style="font-size:10px;color:var(--muted)">Käynnissä</div></div>
+      <div style="text-align:center"><div style="font-family:'Fraunces',serif;font-size:26px;color:var(--muted)">${tot-done-act}</div><div style="font-size:10px;color:var(--muted)">Odottaa</div></div>
+    </div>
+  </div>`;
+
+  // ── WEEK CARDS ───────────────────────────────────────────────
+  sortedWeeks.forEach(key => {
+    const {weekStart, tasks: wt} = weekMap[key];
+    const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6);
+    const wDone = wt.filter(t=>t.status==='Valmis').length;
+    const wNum = getWeekNum(weekStart);
+    const isCurrent = todayD >= weekStart && todayD <= weekEnd;
+    const isPast = weekEnd < todayD;
+    const accentColor = isCurrent ? 'var(--red)' : isPast ? 'var(--border)' : 'transparent';
+    const headerBg = isCurrent ? 'var(--red-l)' : 'var(--surface)';
+
+    html += `<div style="background:${headerBg};border-radius:var(--radius);border:1.5px solid ${isCurrent?'var(--red)':'var(--border)'};overflow:hidden;box-shadow:var(--shadow)">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${isCurrent ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;display:inline-block"></span>' : ''}
+          <span style="font-family:\'Fraunces\',serif;font-size:15px;font-weight:600">Vko ${wNum} – ${fmtWeek(weekStart)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <span style="font-size:12px;color:var(--muted)">${wDone}/${wt.length} valmis</span>
+          <div style="width:60px;height:5px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;border-radius:99px;background:var(--green);width:${Math.round(wDone/wt.length*100)}%"></div></div>
+        </div>
+      </div>`;
+
+    // Sort: incomplete first, then by prio
+    const prioOrder = {Kriittinen:0,Korkea:1,Normaali:2,Matala:3};
+    wt.sort((a,b) => {
+      if (a.status==='Valmis' && b.status!=='Valmis') return 1;
+      if (a.status!=='Valmis' && b.status==='Valmis') return -1;
+      return (prioOrder[a.prio]||2)-(prioOrder[b.prio]||2);
+    });
+
+    wt.forEach(t => {
+      const isDone = t.status==='Valmis';
+      const prioIcon = {Kriittinen:'‼️',Korkea:'❗',Normaali:'',Matala:''}[t.prio]||'';
+      const fcol = t.pct===100?'var(--green)':t.pct>=50?'var(--orange)':'var(--red)';
+      const sc = sCls(t.status);
+      const cc = COLORS[t.cat]||'#546e7a';
+      html += `<div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;${isDone?'opacity:.65':''}">
+        <div style="font-size:14px;flex-shrink:0;width:18px">${prioIcon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;${isDone?'text-decoration:line-through;color:var(--muted)':''};line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">
+            ${esc(t.owner||'')}${t.owner&&t.cat?' · ':''}${esc(t.cat||'')}${t.due?' · DL '+fmt(t.due).slice(0,fmt(t.due).lastIndexOf('.')):''}
+          </div>
+        </div>
+        <select class="isel ${sc}" style="flex-shrink:0;font-size:11px" onchange="iStatus(${t.id},this.value)">
+          <option ${t.status==='Ei aloitettu'?'selected':''}>Ei aloitettu</option>
+          <option ${t.status==='Käynnissä'?'selected':''}>Käynnissä</option>
+          <option ${t.status==='Valmis'?'selected':''}>Valmis</option>
+        </select>
+        <div style="display:flex;align-items:center;gap:5px;width:90px;flex-shrink:0">
+          <div style="flex:1;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;border-radius:99px;background:${fcol};width:${t.pct}%"></div></div>
+          <span style="font-size:11px;color:var(--muted);min-width:28px;text-align:right">${t.pct}%</span>
+        </div>
+      </div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  // ── NO-DATE TASKS ────────────────────────────────────────────
+  if (noDue.length) {
+    html += `<div style="background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow)">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--muted)">📌 Ei aikataulutettuja</span>
+        <span style="font-size:12px;color:var(--muted)">${noDue.length} kpl</span>
+      </div>`;
+    noDue.forEach(t => {
+      const isDone = t.status==='Valmis';
+      const sc = sCls(t.status);
+      const fcol = t.pct===100?'var(--green)':t.pct>=50?'var(--orange)':'var(--red)';
+      html += `<div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;${isDone?'opacity:.65':''}">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;${isDone?'text-decoration:line-through;color:var(--muted)':''};line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(t.owner||'')}${t.owner&&t.cat?' · ':''}${esc(t.cat||'')}</div>
+        </div>
+        <select class="isel ${sc}" style="flex-shrink:0;font-size:11px" onchange="iStatus(${t.id},this.value)">
+          <option ${t.status==='Ei aloitettu'?'selected':''}>Ei aloitettu</option>
+          <option ${t.status==='Käynnissä'?'selected':''}>Käynnissä</option>
+          <option ${t.status==='Valmis'?'selected':''}>Valmis</option>
+        </select>
+        <div style="display:flex;align-items:center;gap:5px;width:90px;flex-shrink:0">
+          <div style="flex:1;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;border-radius:99px;background:${fcol};width:${t.pct}%"></div></div>
+          <span style="font-size:11px;color:var(--muted);min-width:28px;text-align:right">${t.pct}%</span>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-tehtavat').style.display=name==='tehtavat'?'block':'none';
+  document.getElementById('tab-gantt').style.display=name==='gantt'?'block':'none';
+  document.getElementById('tab-johto').style.display=name==='johto'?'block':'none';
+  if(name==='tehtavat') renderTable();
+  if(name==='gantt') renderGantt();
+  if(name==='johto') renderMgmt();
+}
+
+// ── TASK MODAL ────────────────────────────────────────────────
+function openAdd() {
+  document.getElementById('task-modal-title').textContent='Lisää tehtävä';
+  document.getElementById('edit-id').value=-1;
+  document.getElementById('btn-del').style.display='none';
+  ['f-name','f-owner','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-status').value='Ei aloitettu';
+  document.getElementById('f-pct').value=0;
+  document.getElementById('f-cat').value='Salesforce';
+  document.getElementById('f-prio').value='Normaali';
+  document.getElementById('f-start').value='';
+  document.getElementById('f-due').value='';
+  document.getElementById('task-modal').classList.add('open');
+}
+function openEdit(id) {
+  const t=state.tasks.find(x=>x.id===id); if(!t)return;
+  document.getElementById('task-modal-title').textContent='Muokkaa tehtävää';
+  document.getElementById('edit-id').value=id;
+  document.getElementById('btn-del').style.display='inline-block';
+  document.getElementById('f-name').value=t.name;
+  document.getElementById('f-status').value=t.status;
+  document.getElementById('f-pct').value=[0,25,50,75,100].includes(t.pct)?t.pct:(t.pct>=75?75:t.pct>=50?50:t.pct>=25?25:0);
+  document.getElementById('f-cat').value=t.cat||'Muu';
+  document.getElementById('f-prio').value=t.prio||'Normaali';
+  document.getElementById('f-start').value=t.start||'';
+  document.getElementById('f-due').value=t.due||'';
+  document.getElementById('f-owner').value=t.owner||'';
+  document.getElementById('f-notes').value=t.notes||'';
+  document.getElementById('task-modal').classList.add('open');
+}
+function closeTaskMod(e) {
+  if(!e||e.target===document.getElementById('task-modal'))
+    document.getElementById('task-modal').classList.remove('open');
+}
+function saveTask() {
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Tehtävän nimi vaaditaan.');return;}
+  const id=parseInt(document.getElementById('edit-id').value);
+  const data={name,status:document.getElementById('f-status').value,pct:parseInt(document.getElementById('f-pct').value)||0,cat:document.getElementById('f-cat').value,prio:document.getElementById('f-prio').value,start:document.getElementById('f-start').value,due:document.getElementById('f-due').value,owner:document.getElementById('f-owner').value,notes:document.getElementById('f-notes').value};
+  if(id===-1) {
+    const newTask = {...data,id:state.nextTaskId++,projectId:currentProjectId};
+    state.tasks.push(newTask);
+    syncAddTask(newTask);
+  } else {
+    const i=state.tasks.findIndex(t=>t.id===id);
+    if(i!==-1){state.tasks[i]={...state.tasks[i],...data}; syncUpdateTask(state.tasks[i]);}
+  }
+  saveLocal(); renderStats(); renderProjects(); renderTable();
+  if(document.getElementById('dashboard').style.display!=='none') renderDashboard();
+  document.getElementById('task-modal').classList.remove('open');
+}
+function delTask() {
+  const id=parseInt(document.getElementById('edit-id').value);
+  document.getElementById('task-modal').classList.remove('open');
+  showConfirm('Tehtävä poistetaan pysyvästi.', () => {
+    syncDeleteTask(id);
+    state.tasks=state.tasks.filter(t=>t.id!==id);
+    saveLocal();
+    if(currentProjectId){ renderStats(); renderTable(); }
+    renderProjects();
+    const activeTab=document.querySelector('.tab.active');
+    if(activeTab){const txt=activeTab.textContent.trim();if(txt==='Gantt')renderGantt();else if(txt==='Johdon näkymä')renderMgmt();}
+    if(document.getElementById('dashboard').style.display!=='none') renderDashboard();
+  });
+}
+
+// ── MISC ──────────────────────────────────────────────────────
+function exportCSV() {
+  const tasks=projTasks(currentProjectId);
+  const h=['Tehtävä','Kategoria','Prioriteetti','Tila','% Valmis','Vastuu','Aloitus','Määräpäivä','Muistiinpanot'];
+  const rows=tasks.map(t=>[t.name,t.cat,t.prio,t.status,t.pct,t.owner,t.start,t.due,t.notes].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`));
+  const csv=[h,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  const p=state.projects.find(x=>x.id===currentProjectId);
+  a.download=(p?.name||'projekti')+'.csv';a.click();
+}
+
+function toggleSidebar() {
+  const sb=document.getElementById('sidebar');
+  sb.style.display=sb.style.display==='none'?'flex':'none';
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+renderProjects();
+
+// ── DASHBOARD ────────────────────────────────────────────────
+function renderDashboard() {
+  const now = new Date();
+  const days=['sunnuntai','maanantai','tiistai','keskiviikko','torstai','perjantai','lauantai'];
+  const mos=['tammikuuta','helmikuuta','maaliskuuta','huhtikuuta','toukokuuta','kesäkuuta','heinäkuuta','elokuuta','syyskuuta','lokakuuta','marraskuuta','joulukuuta'];
+  document.getElementById('dash-date').textContent=days[now.getDay()]+' '+now.getDate()+'. '+mos[now.getMonth()]+' '+now.getFullYear();
+
+  const allT=state.tasks;
+  const totP=state.projects.length;
+  const totT=allT.length;
+  const doneT=allT.filter(t=>t.status==='Valmis').length;
+  const actT=allT.filter(t=>t.status==='Käynnissä').length;
+  const avgAll=totT?Math.round(allT.reduce((s,t)=>s+t.pct,0)/totT):0;
+
+  document.getElementById('dash-summary').innerHTML=`
+    <div class="dash-summary-stat"><div class="dash-summary-val" style="color:var(--blue)">${totP}</div><div class="dash-summary-lbl">Projektia</div></div>
+    <div class="dash-divider"></div>
+    <div class="dash-summary-stat"><div class="dash-summary-val">${totT}</div><div class="dash-summary-lbl">Tehtävää</div></div>
+    <div class="dash-divider"></div>
+    <div class="dash-summary-stat"><div class="dash-summary-val" style="color:var(--green)">${doneT}</div><div class="dash-summary-lbl">Valmis</div></div>
+    <div class="dash-divider"></div>
+    <div class="dash-summary-stat"><div class="dash-summary-val" style="color:var(--red)">${actT}</div><div class="dash-summary-lbl">Käynnissä</div></div>
+    <div class="dash-divider"></div>
+    <div style="flex:1;min-width:160px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--muted)">Kokonaisedistyminen</span><strong>${avgAll}%</strong></div>
+      <div class="stat-bar" style="height:7px"><div class="stat-bar-fill" style="width:${avgAll}%;background:linear-gradient(90deg,var(--red),var(--orange))"></div></div>
+    </div>
+  `;
+
+  const container=document.getElementById('dash-proj-cards');
+  let html='';
+  state.projects.forEach(p=>{
+    const pt=state.tasks.filter(t=>t.projectId===p.id);
+    const tot=pt.length;
+    const done=pt.filter(t=>t.status==='Valmis').length;
+    const act=pt.filter(t=>t.status==='Käynnissä').length;
+    const pend=pt.filter(t=>t.status==='Ei aloitettu').length;
+    const avg=tot?Math.round(pt.reduce((s,t)=>s+t.pct,0)/tot):0;
+    let badge='',badgeBg='',badgeColor='var(--muted)';
+    if(!tot){badge='Tyhjä';badgeBg='var(--surface2)';}
+    else if(done===tot){badge='Valmis';badgeBg='var(--green-l)';badgeColor='var(--green)';}
+    else if(act>0){badge='Käynnissä';badgeBg='var(--orange-l)';badgeColor='var(--orange)';}
+    else{badge='Ei aloitettu';badgeBg='var(--surface2)';}
+    const tdStr=today();
+    const upcoming=pt.filter(t=>t.due&&t.due>=tdStr&&t.status!=='Valmis').sort((a,b)=>a.due.localeCompare(b.due))[0];
+    html+=`<div class="proj-card" onclick="selectProject(${p.id})">
+      <div class="proj-card-accent" style="background:${p.color}"></div>
+      <div class="proj-card-header">
+        <div class="proj-card-name">${esc(p.name)}</div>
+        <span class="proj-card-badge" style="background:${badgeBg};color:${badgeColor}">${badge}</span>
+      </div>
+      <div class="proj-card-stats">
+        <div class="proj-card-stat"><div class="proj-card-stat-val" style="color:var(--green)">${done}</div><div class="proj-card-stat-lbl">Valmis</div></div>
+        <div class="proj-card-stat"><div class="proj-card-stat-val" style="color:var(--orange)">${act}</div><div class="proj-card-stat-lbl">Käynnissä</div></div>
+        <div class="proj-card-stat"><div class="proj-card-stat-val" style="color:var(--muted)">${pend}</div><div class="proj-card-stat-lbl">Odottaa</div></div>
+      </div>
+      <div class="proj-card-bar-wrap">
+        <div class="proj-card-bar-label"><span>Edistyminen</span><span>${avg}%</span></div>
+        <div class="stat-bar" style="height:6px"><div class="stat-bar-fill" style="width:${avg}%;background:${p.color}"></div></div>
+      </div>
+      ${upcoming?`<div style="font-size:11px;color:var(--muted);margin-bottom:10px">📅 Seuraava DL: <strong style="color:var(--text)">${fmt(upcoming.due)}</strong> — ${esc(upcoming.name.slice(0,28))}${upcoming.name.length>28?'…':''}</div>`:''}
+      <div class="proj-card-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-outline btn-sm" onclick="selectProject(${p.id})" style="flex:1">Avaa →</button>
+        <button class="btn btn-outline btn-sm" onclick="openEditProject(${p.id})">✏️</button>
+      </div>
+    </div>`;
+  });
+  html+=`<div class="dash-add-card" onclick="openNewProject()"><div class="dash-add-icon">+</div><div class="dash-add-label">Uusi projekti</div></div>`;
+  container.innerHTML=html;
+}
+
+function showDashboard() {
+  currentProjectId=null;
+  document.getElementById('dashboard').style.display='';
+  document.getElementById('project-view').style.display='none';
+  document.getElementById('header-project-name').textContent='Haltuunotot';
+  document.getElementById('btn-back').style.display='none';
+  document.getElementById('btn-clone').style.display='none';
+  document.getElementById('btn-csv').style.display='none';
+  document.getElementById('btn-add-proj').style.display='';
+  document.getElementById('btn-add-task').style.display='none';
+  renderProjects();
+  renderDashboard();
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+// Show loading state
+document.getElementById('dash-proj-cards').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)"><div style="font-size:24px;margin-bottom:8px">⏳</div>Ladataan...</div>';
+document.getElementById('dash-summary').innerHTML = '';
+document.getElementById('header-project-name').textContent = 'Haltuunotot';
+
+loadFromSupabase().then(ok => {
+  if(!ok) {
+    // Fall back to localStorage
+    const ls = localStorage.getItem(LS_KEY);
+    if(ls) {
+      try {
+        const s = JSON.parse(ls);
+        state.projects = s.projects||[];
+        state.tasks = s.tasks||[];
+        state.nextProjectId = s.nextProjectId||1;
+        state.nextTaskId = s.nextTaskId||1;
+      } catch(e) {}
+    }
+    if(!state.projects.length) {
+      state.projects = [{id:1, name:'Aarre Haltuunotto', color:'#d93025'}];
+      state.tasks = INIT_TASKS.map((t,i)=>({...t,id:i,projectId:1}));
+      state.nextProjectId=2; state.nextTaskId=state.tasks.length;
+    }
+  }
+  renderProjects();
+  showDashboard();
+  if(!ok) {
+    const banner = document.createElement('div');
+    banner.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#e37400;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;z-index:500;box-shadow:0 4px 12px rgba(0,0,0,.2)';
+    banner.textContent='⚠️ Offline-tila — muutokset tallennetaan paikallisesti';
+    document.body.appendChild(banner);
+    setTimeout(()=>banner.remove(), 4000);
+  }
+});
+</script>
+<!-- CONFIRM MODAL -->
+<div class="modal-bg" id="confirm-modal" onclick="closeConfirm()">
+  <div class="modal" style="max-width:340px;padding:24px" onclick="event.stopPropagation()">
+    <div style="font-size:28px;text-align:center;margin-bottom:12px">🗑</div>
+    <div style="font-family:'Fraunces',serif;font-size:18px;font-weight:600;text-align:center;margin-bottom:8px">Poistetaanko?</div>
+    <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px" id="confirm-msg">Toimintoa ei voi peruuttaa.</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeConfirm()">Peruuta</button>
+      <button class="btn btn-red" style="flex:1" id="confirm-ok-btn" onclick="confirmOk()">Poista</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
